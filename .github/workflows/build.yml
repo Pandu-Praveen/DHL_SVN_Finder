@@ -1,0 +1,28 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:   # adds a "Run workflow" button
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build single-file exe (Python + tkinter bundled)
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name DHL_SVN_Finder dhl_svn_finder.py
+
+      - name: Upload exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: DHL_SVN_Finder
+          path: dist/DHL_SVN_Finder.exe
